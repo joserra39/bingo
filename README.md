@@ -26,6 +26,9 @@ Bingo de 90 bolas que funciona íntegramente en el navegador, en un único archi
 - Pulsa una casilla para poner una ficha y púlsala de nuevo para quitarla.
 - Detecta y avisa de **¡LÍNEA!** y **¡BINGO!**.
 - Botones "Nuevo cartón" y "Quitar fichas".
+- Puedes jugar con **1 a 6 cartones a la vez**. Al añadir más se conservan los que ya tienes, y "Nuevos cartones" y "Quitar fichas" actúan sobre todos.
+- **Modo apaisado:** al girar el móvil de lado se muestra un cartón a tamaño grande, con selector para cambiar entre cartones. En vertical se muestran todos en una sola columna.
+- Los avisos de línea y bingo indican a qué cartón pertenecen.
 
 ### Diseño
 - Estilo arcade de videojuego, con prioridad al móvil.

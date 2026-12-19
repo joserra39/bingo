@@ -127,9 +127,41 @@ button.active{color:#032b17;text-shadow:0 1px 0 rgba(255,255,255,.5);background:
 .cell[aria-pressed=true] .num{color:#fff;text-shadow:0 2px 2px rgba(0,0,0,.6)}
 @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
 .banner{position:fixed;left:0;right:0;top:30%;z-index:50;text-align:center;pointer-events:none;font-family:var(--disp);font-style:italic;
-  font-size:clamp(3rem,21vw,7.5rem);color:#fff35c;-webkit-text-stroke:2px #8a3b00;text-shadow:0 6px 0 #8a3b00,0 0 30px #ff9d00,0 0 60px #ff4d00;animation:pulse .6s ease-in-out 4}
+  font-size:clamp(3rem,21vw,7.5rem);color:#fff35c;-webkit-text-stroke:2px #8a3b00;text-shadow:0 6px 0 #8a3b00,0 0 30px #ff9d00,0 0 60px #ff4d00;white-space:pre-line}
+.banner.show{animation:pulse .6s ease-in-out 4}
+.banner small{display:block;font-size:.32em;-webkit-text-stroke:0;color:#fff;text-shadow:0 2px 0 #8a3b00}
 .banner:not(:empty){padding:.15em 0;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent)}
 @keyframes pulse{50%{transform:scale(1.16)}}
+
+/* Varios cartones */
+.cwrap{display:flex;flex-direction:column;gap:12px}
+.cside{display:contents}
+.cfg{order:1}.giro{order:2}.cmain{order:3}.acts{order:4;margin:0}
+.cartones{display:grid;gap:18px}
+.cardbox .lbl{margin:0;text-align:center;font-family:var(--disp);font-style:italic;font-weight:400;font-size:1.3rem;color:var(--gold1)}
+.cardbox .card{margin:6px 0 0}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:8px}
+.seg button{padding:8px;min-width:0}
+.tabs{display:none}
+.giro{display:none;margin:0;text-align:center;font-weight:700;color:var(--cy)}
+@media (orientation:portrait) and (max-width:640px){.giro{display:block}}
+
+/* Móvil de lado: el cartón ocupa casi toda la pantalla */
+@media (orientation:landscape) and (max-height:560px) and (min-width:560px){
+  #carton{max-width:none}
+  #carton .top{margin-bottom:8px}
+  #carton .top h2{display:none}
+  .cwrap{display:grid;grid-template-columns:minmax(0,1fr) clamp(150px,24vw,220px);gap:12px;align-items:start}
+  .cside{display:flex;flex-direction:column;gap:10px}
+  .cfg,.tabs{padding:8px}
+  .tabs{display:block}
+  .acts{flex-direction:column;flex-wrap:nowrap}
+  .acts>*{flex:none}
+  .cardbox:not(.sel){display:none}
+  .cardbox .lbl{display:none}
+  .card{margin:0 auto;max-width:calc((100vh - 96px)*3.15);max-width:calc((100dvh - 96px)*3.15)}
+  .cell{aspect-ratio:1.1/1;font-size:clamp(1.3rem,min(9.5vh,4.4vw),3rem)}
+}
 
 /* Pantallas anchas y móviles apaisados */
 @media (min-width:820px),(orientation:landscape) and (min-width:600px) and (max-height:560px){
@@ -140,7 +172,7 @@ button.active{color:#032b17;text-shadow:0 1px 0 rgba(255,255,255,.5);background:
   .chip{width:40px;height:40px;font-size:1.05rem}
   .opts{justify-content:flex-start}
 }
-@media (prefers-reduced-motion:reduce){.ball.roll,.cell .ficha,.banner,.board div.last,button{animation:none;transition:none}}
+@media (prefers-reduced-motion:reduce){.ball.roll,.cell .ficha,.banner.show,.board div.last,button{animation:none;transition:none}}
 </style>
 </head>
 <body>
@@ -198,13 +230,26 @@ button.active{color:#032b17;text-shadow:0 1px 0 rgba(255,255,255,.5);background:
 <section id="carton" hidden>
   <header class="top">
     <button type="button" class="sec" data-back>← Volver</button>
-    <h2>Tu cartón</h2>
+    <h2>Cartón</h2>
   </header>
   <div id="banner" class="banner" role="status" aria-live="assertive"></div>
-  <div id="card" class="card" aria-label="Cartón de bingo"></div>
-  <div class="row">
-    <button id="newCard" type="button">Nuevo cartón</button>
-    <button id="clearCard" type="button" class="sec">Quitar fichas</button>
+  <div class="cwrap">
+    <div class="cmain"><div id="cartones" class="cartones"></div></div>
+    <div class="cside">
+      <div class="cfg panel">
+        <div class="lbl">¿Cuántos cartones?</div>
+        <div id="count" class="seg" role="group" aria-label="Número de cartones"></div>
+      </div>
+      <div id="tabsWrap" class="tabs panel" hidden>
+        <div class="lbl">Ver cartón</div>
+        <div id="tabs" class="seg" role="group" aria-label="Elegir cartón"></div>
+      </div>
+      <p class="giro">🔄 Gira el móvil para ver el cartón más grande</p>
+      <div class="row acts">
+        <button id="newCard" type="button">Nuevo cartón</button>
+        <button id="clearCard" type="button" class="sec">Quitar fichas</button>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -254,7 +299,7 @@ function show(name){
   if (name !== "bingo") { stopAuto(); cancelSpeech(); }
   for (const k in screens) screens[k].hidden = (k !== name);
   window.scrollTo(0, 0);
-  if (name === "carton" && !cardData) newCard();
+  if (name === "carton" && !cards.length) setCount(1);
 }
 $("goBingo").onclick = () => show("bingo");
 $("goCarton").onclick = () => show("carton");
@@ -399,57 +444,101 @@ function generarCarton(){
   }
 }
 
-let cardData = null, marks = new Set(), lineDone = [false, false, false], bingoDone = false, bannerT = null;
-function newCard(){
-  cardData = generarCarton();
-  const el = $("card"); el.replaceChildren();
-  cardData.forEach((row, r) => row.forEach((n, c) => {
-    const b = document.createElement("button"); b.type = "button"; b.className = "cell";
-    if (n === null) { b.classList.add("blank"); b.disabled = true; b.setAttribute("aria-label", "Casilla vacía"); }
-    else {
-      b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-label", "Número " + n);
-      b.innerHTML = '<span class="num"></span>'; b.firstChild.textContent = n;
-      b.onclick = () => toggle(b, n);
-    }
-    el.appendChild(b);
-  }));
-  clearMarks(true);
+/* ===== Varios cartones ===== */
+const MAX_CARDS = 6, cartones = $("cartones");
+let cards = [], sel = 0, bannerT = null;
+const makeCard = () => ({data: generarCarton(), marks: new Set(), lineDone: [false, false, false], bingoDone: false});
+
+function addFicha(btn, quiet){
+  const f = document.createElement("span"); f.className = "ficha";
+  if (quiet) f.style.animation = "none";
+  btn.prepend(f);
 }
-function toggle(btn, n){
-  if (marks.has(n)) {
-    marks.delete(n); btn.setAttribute("aria-pressed", "false");
-    btn.querySelector(".ficha")?.remove();
-  } else {
-    marks.add(n); btn.setAttribute("aria-pressed", "true");
-    const f = document.createElement("span"); f.className = "ficha"; btn.prepend(f);
-  }
-  checkWins();
-}
-function clearMarks(silent){
-  marks.clear(); lineDone = [false, false, false]; bingoDone = false;
-  document.querySelectorAll("#card .cell").forEach(b => { b.setAttribute("aria-pressed", b.classList.contains("blank") ? "" : "false"); b.querySelector(".ficha")?.remove(); });
-  clearTimeout(bannerT); $("banner").textContent = "";
-}
-function banner(t){
-  const el = $("banner"); clearTimeout(bannerT); if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
-  el.textContent = ""; void el.offsetWidth; el.textContent = t;
-  bannerT = setTimeout(() => el.textContent = "", 4000);
-}
-function checkWins(){
-  let newLine = false, total = 0;
-  cardData.forEach((row, r) => {
-    const nums = row.filter(n => n !== null), done = nums.every(n => marks.has(n));
-    total += nums.filter(n => marks.has(n)).length;
-    if (done && !lineDone[r]) newLine = true;
-    lineDone[r] = done;
+function renderCards(){
+  cartones.replaceChildren();
+  cartones.classList.toggle("multi", cards.length > 1);
+  cards.forEach((c, i) => {
+    const box = document.createElement("div"); box.className = "cardbox" + (i === sel ? " sel" : "");
+    const lab = document.createElement("div"); lab.className = "lbl"; lab.textContent = "Cartón " + (i + 1);
+    const grid = document.createElement("div"); grid.className = "card"; grid.setAttribute("aria-label", "Cartón " + (i + 1) + " de bingo");
+    c.data.forEach(row => row.forEach(n => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "cell";
+      if (n === null) { b.classList.add("blank"); b.disabled = true; b.setAttribute("aria-label", "Casilla vacía"); }
+      else {
+        b.setAttribute("aria-pressed", String(c.marks.has(n))); b.setAttribute("aria-label", "Número " + n);
+        b.innerHTML = '<span class="num"></span>'; b.firstChild.textContent = n;
+        if (c.marks.has(n)) addFicha(b, true);
+        b.onclick = () => toggle(c, i, b, n);
+      }
+      grid.appendChild(b);
+    }));
+    box.append(lab, grid); cartones.appendChild(box);
   });
-  const full = total === 15;
-  if (full && !bingoDone) banner("🎉 ¡BINGO! 🎉");
-  else if (newLine && !full) banner("¡LÍNEA!");
-  bingoDone = full;
+  renderControls();
 }
-$("newCard").onclick = newCard;
-$("clearCard").onclick = () => clearMarks();
+function segButtons(el, current, onPick, labelFn){
+  el.replaceChildren();
+  for (let k = 1; k <= MAX_CARDS; k++) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = k;
+    b.setAttribute("aria-label", labelFn(k)); b.setAttribute("aria-pressed", String(k === current));
+    b.className = k === current ? "active" : "sec";
+    b.onclick = () => onPick(k); el.appendChild(b);
+  }
+}
+function renderControls(){
+  segButtons($("count"), cards.length, setCount, k => k + (k === 1 ? " cartón" : " cartones"));
+  $("tabsWrap").hidden = cards.length < 2;
+  const tabs = $("tabs"); tabs.replaceChildren();
+  cards.forEach((_, i) => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = i + 1;
+    b.setAttribute("aria-label", "Ver cartón " + (i + 1)); b.setAttribute("aria-pressed", String(i === sel));
+    b.className = i === sel ? "active" : "sec";
+    b.onclick = () => { sel = i; document.querySelectorAll(".cardbox").forEach((el, j) => el.classList.toggle("sel", j === sel)); renderControls(); };
+    tabs.appendChild(b);
+  });
+  $("newCard").textContent = cards.length > 1 ? "Nuevos cartones" : "Nuevo cartón";
+}
+function setCount(k){
+  while (cards.length < k) cards.push(makeCard());
+  cards.length = k;
+  if (sel >= k) sel = k - 1;
+  renderCards();
+}
+function toggle(c, i, btn, n){
+  if (c.marks.has(n)) {
+    c.marks.delete(n); btn.setAttribute("aria-pressed", "false"); btn.querySelector(".ficha")?.remove();
+  } else {
+    c.marks.add(n); btn.setAttribute("aria-pressed", "true"); addFicha(btn, false);
+  }
+  checkWins(c, i);
+}
+function banner(t, who){
+  const el = $("banner"); clearTimeout(bannerT);
+  if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+  el.replaceChildren(); el.classList.remove("show"); void el.offsetWidth;
+  el.append(t);
+  if (who) { const sm = document.createElement("small"); sm.textContent = who; el.appendChild(sm); }
+  el.classList.add("show");
+  bannerT = setTimeout(() => { el.replaceChildren(); el.classList.remove("show"); }, 4000);
+}
+function checkWins(c, i){
+  let newLine = false, total = 0;
+  c.data.forEach((row, r) => {
+    const nums = row.filter(n => n !== null), done = nums.every(n => c.marks.has(n));
+    total += nums.filter(n => c.marks.has(n)).length;
+    if (done && !c.lineDone[r]) newLine = true;
+    c.lineDone[r] = done;
+  });
+  const full = total === 15, who = cards.length > 1 ? "Cartón " + (i + 1) : "";
+  if (full && !c.bingoDone) banner("🎉 ¡BINGO! 🎉", who);
+  else if (newLine && !full) banner("¡LÍNEA!", who);
+  c.bingoDone = full;
+}
+$("newCard").onclick = () => { cards = cards.map(makeCard); renderCards(); };
+$("clearCard").onclick = () => {
+  cards.forEach(c => { c.marks.clear(); c.lineDone = [false, false, false]; c.bingoDone = false; });
+  clearTimeout(bannerT); $("banner").replaceChildren(); renderCards();
+};
 </script>
 </body>
 </html>
