@@ -146,6 +146,7 @@ button.active{color:#032b17;text-shadow:0 1px 0 rgba(255,255,255,.5);background:
 .step output b{font-family:var(--disp);font-weight:400;font-size:1.6rem;color:var(--gold1)}
 .step output small{font-size:.7rem;font-weight:700;color:#bcd0ff}
 .pager{display:none}
+.pager output{white-space:nowrap;font-weight:800;font-size:1.05rem}
 .cartones{display:grid;gap:14px}
 .cartones:not(.multi) .lbl{display:none}
 .cardbox .lbl{margin:0;text-align:center;font-family:var(--disp);font-style:italic;font-weight:400;font-size:1.2rem;color:var(--gold1)}
@@ -158,13 +159,13 @@ button.active{color:#032b17;text-shadow:0 1px 0 rgba(255,255,255,.5);background:
   #carton{max-width:none}
   .cwrap{display:grid;grid-template-columns:minmax(0,1fr) clamp(128px,19vw,170px);gap:8px;align-items:start}
   .cmain,.cbar,.acts{order:0}
-  .cside{display:flex;flex-direction:column;gap:8px}
-  .cbar{flex-direction:column;align-items:stretch;gap:8px}
+  .cside{display:flex;flex-direction:column;gap:6px}
+  .cbar{flex-direction:column;align-items:stretch;gap:6px}
   .cbar>button,.acts button{min-height:48px;padding:6px 8px;font-size:.85rem}
   .step{grid-template-columns:48px 1fr 48px;gap:4px}
   .step button{min-height:48px}
   .pager{display:grid}
-  .acts{flex-direction:column;flex-wrap:nowrap;gap:8px}
+  .acts{flex-direction:column;flex-wrap:nowrap;gap:6px;margin-top:14px}
   .acts>*{flex:none}
   .cardbox:not(.sel){display:none}
   .cardbox .lbl{display:none}
@@ -489,7 +490,7 @@ function renderControls(){
   const n = cards.length, cnt = $("cnt"), b = document.createElement("b"), sm = document.createElement("small");
   b.textContent = n; sm.textContent = n === 1 ? "cartón" : "cartones"; cnt.replaceChildren(b, sm);
   $("less").disabled = n <= 1; $("more").disabled = n >= MAX_CARDS;
-  $("pager").hidden = n < 2; $("pos").textContent = (sel + 1) + " / " + n;
+  $("pager").hidden = n < 2; $("pos").textContent = (sel + 1) + "/" + n;
   $("prev").disabled = sel <= 0; $("next").disabled = sel >= n - 1;
   $("newCard").textContent = n > 1 ? "Nuevos cartones" : "Nuevo cartón";
 }
