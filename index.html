@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050b24">
+<title>Bingo clásico</title>
+<style>
+:root{
+  --gold1:#fff1a8;--gold2:#ffb800;--gold3:#a85f00;--cy:#38e4ff;--mag:#ff3d8b;--ink:#eaf2ff;
+  --glass:rgba(12,22,74,.74);--edge:rgba(130,175,255,.35);--c:#5a6a9a;
+  --disp:Impact,Haettenschweiler,"Arial Narrow Bold","Arial Black",system-ui,sans-serif;
+  font-family:"Avenir Next","Segoe UI",Roboto,"Helvetica Neue",system-ui,sans-serif;
+  font-size:clamp(16px,2.2vw + 11px,19px);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;color:var(--ink);overflow-x:hidden;
+  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  background:radial-gradient(1100px 560px at 50% -8%,#3036c8 0,transparent 62%),radial-gradient(700px 500px at 100% 100%,#7a1fa855,transparent 60%),linear-gradient(#050b24,#0c1452) fixed}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(1.5px 1.5px at 90px 120px,#9fd8ff,transparent),radial-gradient(2px 2px at 160px 60px,#fff,transparent),radial-gradient(1.5px 1.5px at 60px 170px,#ffd9f0,transparent);
+  background-size:200px 200px}
+main{max-width:1080px;margin:0 auto}
+[hidden]{display:none!important}
+h2{margin:0;font-family:var(--disp);font-style:italic;font-weight:400;font-size:clamp(1.6rem,6vw,2.2rem);letter-spacing:.03em;color:var(--gold1);text-shadow:0 3px 0 #6b3a00,0 0 16px rgba(255,190,40,.5)}
+
+/* Botones */
+button{font:inherit;font-weight:800;letter-spacing:.04em;min-height:56px;min-width:56px;padding:12px 20px;border:0;border-radius:16px;cursor:pointer;
+  color:#2b1700;text-shadow:0 1px 0 rgba(255,255,255,.5);touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  background:linear-gradient(#fff1a8,var(--gold2) 55%,#e08e00);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -4px 0 rgba(0,0,0,.18),0 5px 0 var(--gold3),0 10px 18px rgba(0,0,0,.45);
+  transition:transform .08s,filter .15s,box-shadow .08s}
+button:hover{filter:brightness(1.08)}
+button:active{transform:translateY(4px);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(0,0,0,.18),0 1px 0 var(--gold3),0 4px 8px rgba(0,0,0,.4)}
+button:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform:none}
+button.sec{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.4);background:linear-gradient(#7aa2ff,#2f55dc 55%,#1f3bb0);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -4px 0 rgba(0,0,0,.2),0 5px 0 #11246b,0 10px 18px rgba(0,0,0,.45)}
+button.danger{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.4);background:linear-gradient(#ff7b8a,#e0243b 55%,#a5111f);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -4px 0 rgba(0,0,0,.2),0 5px 0 #6a0a14,0 10px 18px rgba(0,0,0,.45)}
+button.active{color:#032b17;text-shadow:0 1px 0 rgba(255,255,255,.5);background:linear-gradient(#a8ffd0,#2ee08a 55%,#12a35c);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -4px 0 rgba(0,0,0,.2),0 5px 0 #0a6a3a,0 0 24px rgba(46,224,138,.6)}
+:focus-visible{outline:4px solid var(--cy);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0 6px}
+.row>*{flex:1 1 140px}
+.wide{width:100%}
+
+/* Paneles y avisos */
+.panel{background:var(--glass);border:1px solid var(--edge);border-radius:20px;padding:clamp(10px,3vw,16px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 12px 30px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.aviso{background:rgba(110,16,40,.85);border:2px solid #ff5a73;padding:10px 14px;border-radius:14px;text-align:center;margin:10px 0;font-weight:700}
+.aviso.ok{background:rgba(8,86,56,.88);border-color:#2ee08a}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.top button{flex:none;min-height:52px;padding:10px 16px}
+.hud{font-family:var(--disp);font-size:clamp(1.1rem,4.4vw,1.5rem);letter-spacing:.06em;padding:10px 16px;border-radius:14px;white-space:nowrap;
+  background:#060c30;border:2px solid var(--cy);color:var(--cy);box-shadow:0 0 16px rgba(56,228,255,.35),inset 0 0 12px rgba(56,228,255,.2)}
+.lbl{font-weight:800;letter-spacing:.06em;margin-bottom:6px;color:#bcd0ff}
+
+/* Colores por decena */
+[data-g="0"]{--c:#e63946}[data-g="1"]{--c:#ff8a00}[data-g="2"]{--c:#f0c800}[data-g="3"]{--c:#2fbf5a}[data-g="4"]{--c:#00b3a4}
+[data-g="5"]{--c:#2d8cff}[data-g="6"]{--c:#6c4cff}[data-g="7"]{--c:#bb3cff}[data-g="8"]{--c:#ff3d8b}
+
+/* Inicio */
+#home{max-width:520px;margin:0 auto;padding-top:clamp(10px,6vh,60px);display:grid;gap:clamp(14px,3vh,24px)}
+.logo{font-family:var(--disp);font-style:italic;font-size:clamp(4rem,23vw,8rem);line-height:.95;text-align:center;letter-spacing:.02em;
+  background:linear-gradient(#fff6c2,#ffc933 50%,#e07b00);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 5px 0 #7a3b00) drop-shadow(0 0 24px rgba(255,190,40,.55))}
+.tag{margin:0;text-align:center;font-weight:700;letter-spacing:.08em;color:#bcd0ff}
+.deco{display:flex;justify-content:center;gap:clamp(6px,2.4vw,14px)}
+.deco .chip{width:clamp(44px,14vw,66px);height:clamp(44px,14vw,66px);font-size:clamp(1.1rem,5vw,1.7rem)}
+.menu{display:grid;gap:clamp(12px,2.5vh,20px)}
+.menu button{display:grid;gap:2px;min-height:clamp(96px,17vh,130px);border-radius:24px;place-content:center;text-align:center}
+.menu b{font-family:var(--disp);font-style:italic;font-weight:400;font-size:clamp(1.9rem,9vw,2.8rem);letter-spacing:.05em}
+.menu small{font-size:.8rem;font-weight:700;letter-spacing:.04em;opacity:.85}
+
+/* Bola y bombo */
+.game{display:grid;gap:14px;max-width:560px;margin:0 auto}
+.ballwrap{display:flex;justify-content:center;padding:6px 0 10px}
+.ball,.chip{--w:rgba(255,255,255,.6);position:relative;isolation:isolate;display:grid;place-items:center;border-radius:50%;
+  background:radial-gradient(circle at 34% 26%,var(--w),transparent 32%),radial-gradient(circle at 68% 78%,rgba(0,0,0,.5),transparent 62%),var(--c);
+  font-family:var(--disp);color:#101a3a}
+.ball{width:min(68%,40vh,250px);width:min(68%,40dvh,250px);aspect-ratio:1;font-size:clamp(3.4rem,19vw,6.8rem);
+  box-shadow:0 18px 30px rgba(0,0,0,.55),inset -10px -14px 26px rgba(0,0,0,.3),0 0 36px color-mix(in srgb,var(--c) 55%,transparent)}
+.ball::before,.chip::before{content:"";position:absolute;inset:23%;border-radius:50%;z-index:-1;
+  background:radial-gradient(circle at 40% 30%,#fff,#e9edf8 70%,#c3cbe0);box-shadow:inset 0 -3px 6px rgba(0,0,0,.25)}
+.ball.empty{--c:#3a4672;color:#8fa0d6;box-shadow:inset 0 0 24px rgba(0,0,0,.6),0 10px 24px rgba(0,0,0,.4)}
+.ball.empty::before{background:rgba(10,18,60,.7);box-shadow:none}
+.ball.roll{animation:roll .7s cubic-bezier(.2,.8,.3,1)}
+@keyframes roll{0%{transform:translateY(-70px) rotate(-240deg) scale(.4);opacity:0}60%{transform:translateY(10px) rotate(14deg) scale(1.06);opacity:1}100%{transform:none}}
+.progress{height:12px;border-radius:99px;background:#060c30;border:1px solid var(--edge);overflow:hidden;margin:2px 0 4px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--mag));transition:width .4s}
+.opts{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;align-items:center;margin-top:12px}
+.opts label{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:700}
+.opts select{font:inherit;font-weight:700;min-height:48px;padding:6px 12px;border-radius:12px;color:#fff;background:#0a1450;border:2px solid var(--edge)}
+.switch{position:relative}
+.switch input{position:absolute;left:0;opacity:0;width:56px;height:32px;margin:0;cursor:pointer}
+.trk{flex:none;position:relative;width:56px;height:32px;border-radius:99px;background:#26325f;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
+.trk::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#cfd8ff;transition:transform .2s}
+.switch input:checked+.trk{background:var(--mag)}
+.switch input:checked+.trk::after{transform:translateX(24px)}
+.switch input:focus-visible+.trk{outline:4px solid var(--cy);outline-offset:3px}
+.hist{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;align-items:center}
+.chip{width:46px;height:46px;font-size:1.25rem;box-shadow:0 4px 8px rgba(0,0,0,.45),inset -3px -4px 8px rgba(0,0,0,.3)}
+.side{display:grid;gap:14px;align-content:start}
+.board{display:grid;grid-template-columns:repeat(10,1fr);gap:clamp(2px,.8vw,5px)}
+.board div{aspect-ratio:1;display:grid;place-items:center;border-radius:clamp(5px,1.4vw,9px);background:rgba(4,10,40,.8);
+  border:1px solid rgba(130,175,255,.2);font-weight:800;font-size:clamp(.7rem,3.1vw,1.1rem);color:rgba(190,208,255,.55)}
+.board div.on{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);border-color:rgba(255,255,255,.7);
+  background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.55),transparent 42%),var(--c);box-shadow:0 0 10px color-mix(in srgb,var(--c) 70%,transparent)}
+.board div.last{animation:blink .9s ease-in-out 3;outline:3px solid #fff}
+@keyframes blink{50%{transform:scale(1.25)}}
+
+/* Cartón */
+#carton{max-width:720px;margin:0 auto}
+.card{display:grid;grid-template-columns:repeat(9,1fr);gap:clamp(3px,1vw,7px);padding:clamp(5px,1.8vw,12px);margin:14px 0;border-radius:20px;
+  background:radial-gradient(circle at 50% 0,#17a870,#09553a);border:4px solid #ffcf4a;
+  box-shadow:0 0 0 3px #7a4a00,0 0 34px rgba(255,200,60,.35),inset 0 0 30px rgba(0,0,0,.4)}
+.cell{position:relative;aspect-ratio:1/1.12;min-height:0;min-width:0;padding:0;display:grid;place-items:center;border-radius:clamp(5px,1.6vw,11px);
+  font-family:var(--disp);font-weight:400;font-size:clamp(1rem,5.6vw,2.1rem);color:#10204a;text-shadow:none;letter-spacing:0;
+  background:linear-gradient(#fffdf2,#efe3bd);box-shadow:inset 0 -3px 0 rgba(0,0,0,.16),0 2px 0 rgba(255,255,255,.35)}
+.cell:active{transform:scale(.94);box-shadow:inset 0 -3px 0 rgba(0,0,0,.16)}
+.cell:disabled{filter:none;cursor:default;transform:none}
+.cell.blank{background:repeating-linear-gradient(45deg,#2c3b5e 0 6px,#24324f 6px 12px);box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
+.cell .ficha{position:absolute;inset:7%;border-radius:50%;animation:pop .25s ease-out;
+  background:radial-gradient(circle at 35% 28%,#ffd6dc,#ff3d55 38%,#a30f26 85%);box-shadow:0 3px 6px rgba(0,0,0,.55),inset 0 0 0 3px rgba(255,255,255,.35)}
+.cell .num{position:relative;z-index:1}
+.cell[aria-pressed=true] .num{color:#fff;text-shadow:0 2px 2px rgba(0,0,0,.6)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.banner{position:fixed;left:0;right:0;top:30%;z-index:50;text-align:center;pointer-events:none;font-family:var(--disp);font-style:italic;
+  font-size:clamp(3rem,21vw,7.5rem);color:#fff35c;-webkit-text-stroke:2px #8a3b00;text-shadow:0 6px 0 #8a3b00,0 0 30px #ff9d00,0 0 60px #ff4d00;animation:pulse .6s ease-in-out 4}
+.banner:not(:empty){padding:.15em 0;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent)}
+@keyframes pulse{50%{transform:scale(1.16)}}
+
+/* Pantallas anchas y móviles apaisados */
+@media (min-width:820px),(orientation:landscape) and (min-width:600px) and (max-height:560px){
+  .game{max-width:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+}
+@media (max-width:360px){
+  button{padding:10px 12px;letter-spacing:.02em}
+  .chip{width:40px;height:40px;font-size:1.05rem}
+  .opts{justify-content:flex-start}
+}
+@media (prefers-reduced-motion:reduce){.ball.roll,.cell .ficha,.banner,.board div.last,button{animation:none;transition:none}}
+</style>
+</head>
+<body>
+<main>
+
+<!-- INICIO -->
+<section id="home">
+  <div class="logo">BINGO</div>
+  <p class="tag">Edición clásica de 90 bolas</p>
+  <div class="deco" aria-hidden="true">
+    <span class="chip" data-g="0">7</span><span class="chip" data-g="2">21</span><span class="chip" data-g="4">54</span>
+    <span class="chip" data-g="6">69</span><span class="chip" data-g="8">90</span>
+  </div>
+  <div class="menu">
+    <button id="goBingo" type="button"><b>🎱 BINGO</b><small>Bombo con voz</small></button>
+    <button id="goCarton" type="button" class="sec"><b>🎟️ CARTÓN</b><small>Tu cartón de 15 números</small></button>
+  </div>
+</section>
+
+<!-- BINGO -->
+<section id="bingo" hidden>
+  <header class="top">
+    <button type="button" class="sec" data-back>← Volver</button>
+    <div id="live" class="hud" aria-live="polite">Bolas: 0 / 90</div>
+  </header>
+  <div id="noVoz" class="aviso" hidden>Tu navegador no admite voz. El bingo funciona igualmente, pero sin cantar los números.</div>
+  <div class="game">
+    <div class="stage panel">
+      <div class="ballwrap"><div id="ball" class="ball empty" role="img" aria-label="Aún no ha salido ninguna bola">?</div></div>
+      <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+      <div id="fin" class="aviso ok" hidden>🎉 ¡Han salido las 90 bolas! Fin de la partida.</div>
+      <div class="row">
+        <button id="draw" type="button">Sacar bola</button>
+        <button id="auto" type="button" class="sec" aria-pressed="false">▶ Automático</button>
+      </div>
+      <div class="opts">
+        <label class="switch"><input id="mute" type="checkbox"><span class="trk"></span><span>Silenciar voz</span></label>
+        <label>Velocidad
+          <select id="speed" aria-label="Velocidad de la voz">
+            <option value="normal">Normal</option>
+            <option value="slow">Lenta</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div class="side">
+      <div class="panel"><div class="lbl">Últimas bolas</div><div id="hist" class="hist" aria-label="Últimas bolas"></div></div>
+      <div class="panel"><div id="board" class="board" aria-label="Tablero de 90 números"></div></div>
+      <button id="reset" type="button" class="danger wide">Reiniciar partida</button>
+    </div>
+  </div>
+</section>
+
+<!-- CARTÓN -->
+<section id="carton" hidden>
+  <header class="top">
+    <button type="button" class="sec" data-back>← Volver</button>
+    <h2>Tu cartón</h2>
+  </header>
+  <div id="banner" class="banner" role="status" aria-live="assertive"></div>
+  <div id="card" class="card" aria-label="Cartón de bingo"></div>
+  <div class="row">
+    <button id="newCard" type="button">Nuevo cartón</button>
+    <button id="clearCard" type="button" class="sec">Quitar fichas</button>
+  </div>
+</section>
+
+</main>
+<script>
+"use strict";
+/* ===== CONFIGURACIÓN ===== */
+const CONFIG = {
+  AUTO_MS: 5000,       // tiempo entre bolas en modo automático
+  VOICE_RATE: 0.85,    // velocidad de voz normal
+  SLOW_RATE: 0.7,      // velocidad de voz "lenta"
+  VOICE_VOLUME: 1,
+  LANG: "es-ES",
+  ANIM_LOCK_MS: 700,   // evita pulsaciones repetidas durante la animación
+  HISTORY: 10,
+  SPEECH_TIMEOUT_MS: 15000
+};
+const $ = id => document.getElementById(id);
+
+/* ===== Aleatoriedad segura ===== */
+function randInt(max){ // entero en [0, max)
+  const lim = Math.floor(0x100000000 / max) * max, b = new Uint32Array(1);
+  do { crypto.getRandomValues(b); } while (b[0] >= lim);
+  return b[0] % max;
+}
+
+/* ===== Números a palabras (1–90) ===== */
+const UNI = ["cero","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez","once","doce","trece",
+  "catorce","quince","dieciséis","diecisiete","dieciocho","diecinueve","veinte","veintiuno","veintidós","veintitrés",
+  "veinticuatro","veinticinco","veintiséis","veintisiete","veintiocho","veintinueve"];
+const DEC = {3:"treinta",4:"cuarenta",5:"cincuenta",6:"sesenta",7:"setenta",8:"ochenta",9:"noventa"};
+function numeroAPalabras(n){
+  if (!Number.isInteger(n) || n < 0 || n > 99) throw new RangeError("Fuera de rango");
+  if (n < 30) return UNI[n];
+  const d = Math.floor(n / 10), u = n % 10;
+  return u === 0 ? DEC[d] : DEC[d] + " y " + UNI[u];
+}
+function textoCantado(n){
+  const palabras = numeroAPalabras(n);
+  if (n < 10) return palabras;
+  return [palabras, ...String(n).split("").map(d => UNI[+d])].join(", ");
+}
+
+/* ===== Navegación ===== */
+const screens = {home:$("home"), bingo:$("bingo"), carton:$("carton")};
+function show(name){
+  if (name !== "bingo") { stopAuto(); cancelSpeech(); }
+  for (const k in screens) screens[k].hidden = (k !== name);
+  window.scrollTo(0, 0);
+  if (name === "carton" && !cardData) newCard();
+}
+$("goBingo").onclick = () => show("bingo");
+$("goCarton").onclick = () => show("carton");
+document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => show("home"));
+
+/* ===== Voz ===== */
+const canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+let voice = null, speaking = false, utId = 0, safety = null;
+function pickVoice(){
+  if (!canSpeak) return;
+  const vs = speechSynthesis.getVoices();
+  if (!vs.length) return;
+  voice = vs.find(v => v.lang.replace("_","-").toLowerCase() === "es-es")
+       || vs.find(v => v.lang.toLowerCase().startsWith("es")) || null;
+}
+if (canSpeak) {
+  pickVoice();
+  speechSynthesis.addEventListener("voiceschanged", pickVoice);
+} else $("noVoz").hidden = false;
+
+function cancelSpeech(){
+  utId++; speaking = false; clearTimeout(safety);
+  if (canSpeak) speechSynthesis.cancel();
+}
+function speak(text){
+  cancelSpeech();
+  if (!canSpeak || $("mute").checked) return;
+  if (!voice) pickVoice();
+  const u = new SpeechSynthesisUtterance(text), id = utId;
+  u.lang = CONFIG.LANG;
+  if (voice) u.voice = voice;
+  u.rate = $("speed").value === "slow" ? CONFIG.SLOW_RATE : CONFIG.VOICE_RATE;
+  u.volume = CONFIG.VOICE_VOLUME;
+  const done = () => { if (id === utId) { speaking = false; clearTimeout(safety); } };
+  u.onend = done; u.onerror = done;
+  speaking = true;
+  safety = setTimeout(done, CONFIG.SPEECH_TIMEOUT_MS); // por si el navegador no emite "end"
+  speechSynthesis.speak(u);
+}
+$("mute").onchange = () => { if ($("mute").checked) cancelSpeech(); };
+
+/* ===== Bombo ===== */
+let pool = [], drawn = [], locked = false, auto = false, timer = null;
+const ball = $("ball");
+const boardCells = [];
+(function buildBoard(){
+  const b = $("board");
+  for (let i = 1; i <= 90; i++){
+    const c = document.createElement("div");
+    c.textContent = i; c.dataset.g = Math.floor((i - 1) / 10); boardCells[i] = c; b.appendChild(c);
+  }
+})();
+
+function updateUI(){
+  $("live").textContent = "Bolas: " + drawn.length + " / 90";
+  $("bar").style.width = (drawn.length / 90 * 100) + "%";
+  const h = $("hist"); h.replaceChildren();
+  drawn.slice(-CONFIG.HISTORY).reverse().forEach(n => {
+    const c = document.createElement("span"); c.className = "chip"; c.dataset.g = Math.floor((n - 1) / 10); c.textContent = n; h.appendChild(c);
+  });
+  const over = pool.length === 0;
+  $("draw").disabled = over;
+  $("fin").hidden = !over;
+}
+function drawBall(){
+  if (locked || pool.length === 0) return false;
+  locked = true; setTimeout(() => locked = false, CONFIG.ANIM_LOCK_MS);
+  const n = pool.splice(randInt(pool.length), 1)[0];
+  drawn.push(n);
+  boardCells.forEach(c => c && c.classList.remove("last")); boardCells[n].classList.add("on", "last");
+  ball.dataset.g = Math.floor((n - 1) / 10); if (navigator.vibrate) navigator.vibrate(25);
+  ball.classList.remove("empty", "roll"); void ball.offsetWidth; ball.classList.add("roll");
+  ball.textContent = n; ball.setAttribute("aria-label", "Bola número " + n);
+  speak(textoCantado(n));
+  updateUI();
+  if (pool.length === 0) stopAuto();
+  return true;
+}
+$("draw").onclick = () => {
+  const wasAuto = auto;
+  if (drawBall() && wasAuto) scheduleAuto(CONFIG.AUTO_MS);
+};
+
+function scheduleAuto(ms){ clearTimeout(timer); timer = setTimeout(tick, ms); }
+function tick(){
+  if (!auto) return;
+  if (speaking || locked) { scheduleAuto(250); return; } // espera a que termine la voz
+  drawBall();
+  if (auto) scheduleAuto(CONFIG.AUTO_MS);
+}
+function startAuto(){
+  if (pool.length === 0) return;
+  auto = true; updateAutoBtn(); scheduleAuto(0);
+}
+function stopAuto(){ auto = false; clearTimeout(timer); updateAutoBtn(); }
+function updateAutoBtn(){
+  $("auto").textContent = auto ? "⏸ Pausar" : "▶ Automático";
+  $("auto").setAttribute("aria-pressed", String(auto)); $("auto").classList.toggle("active", auto); $("auto").classList.toggle("sec", !auto);
+}
+$("auto").onclick = () => auto ? stopAuto() : startAuto();
+
+function resetGame(){
+  stopAuto(); cancelSpeech();
+  pool = Array.from({length: 90}, (_, i) => i + 1); drawn = [];
+  boardCells.forEach(c => c && c.classList.remove("on", "last")); delete ball.dataset.g;
+  ball.className = "ball empty"; ball.textContent = "?"; ball.setAttribute("aria-label", "Aún no ha salido ninguna bola");
+  updateUI();
+}
+$("reset").onclick = () => { if (confirm("¿Reiniciar la partida? Se borrarán todas las bolas.")) resetGame(); };
+resetGame();
+
+/* ===== Cartón =====
+   Genera 3x9 con 15 números: 5 por fila, 1–3 por columna, ordenados y sin repetir. */
+function generarCarton(){
+  for (;;) {
+    // 1) cuántos números por columna (1..3, total 15)
+    const cnt = Array(9).fill(1);
+    let extra = 6;
+    while (extra > 0) { const c = randInt(9); if (cnt[c] < 3) { cnt[c]++; extra--; } }
+    // 2) a qué filas va cada columna (capacidad 5 por fila)
+    const cap = [5, 5, 5], rowsOf = [];
+    let ok = true;
+    for (const col of [...Array(9).keys()].sort(() => randInt(3) - 1)) {
+      const rows = [0, 1, 2].filter(r => cap[r] > 0)
+        .map(r => [r, cap[r] + randInt(100) / 100]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+      if (rows.length < cnt[col]) { ok = false; break; }
+      rowsOf[col] = rows.slice(0, cnt[col]).sort();
+      rowsOf[col].forEach(r => cap[r]--);
+    }
+    if (!ok || cap.some(c => c !== 0)) continue;
+    // 3) números de cada columna, ordenados de menor a mayor de arriba abajo
+    const g = [[], [], []];
+    for (let col = 0; col < 9; col++) {
+      const lo = col === 0 ? 1 : col * 10, hi = col === 8 ? 90 : col * 10 + 9;
+      const nums = [];
+      while (nums.length < cnt[col]) { const x = lo + randInt(hi - lo + 1); if (!nums.includes(x)) nums.push(x); }
+      nums.sort((a, b) => a - b);
+      for (let r = 0; r < 3; r++) g[r][col] = null;
+      rowsOf[col].forEach((r, i) => g[r][col] = nums[i]);
+    }
+    return g;
+  }
+}
+
+let cardData = null, marks = new Set(), lineDone = [false, false, false], bingoDone = false, bannerT = null;
+function newCard(){
+  cardData = generarCarton();
+  const el = $("card"); el.replaceChildren();
+  cardData.forEach((row, r) => row.forEach((n, c) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "cell";
+    if (n === null) { b.classList.add("blank"); b.disabled = true; b.setAttribute("aria-label", "Casilla vacía"); }
+    else {
+      b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-label", "Número " + n);
+      b.innerHTML = '<span class="num"></span>'; b.firstChild.textContent = n;
+      b.onclick = () => toggle(b, n);
+    }
+    el.appendChild(b);
+  }));
+  clearMarks(true);
+}
+function toggle(btn, n){
+  if (marks.has(n)) {
+    marks.delete(n); btn.setAttribute("aria-pressed", "false");
+    btn.querySelector(".ficha")?.remove();
+  } else {
+    marks.add(n); btn.setAttribute("aria-pressed", "true");
+    const f = document.createElement("span"); f.className = "ficha"; btn.prepend(f);
+  }
+  checkWins();
+}
+function clearMarks(silent){
+  marks.clear(); lineDone = [false, false, false]; bingoDone = false;
+  document.querySelectorAll("#card .cell").forEach(b => { b.setAttribute("aria-pressed", b.classList.contains("blank") ? "" : "false"); b.querySelector(".ficha")?.remove(); });
+  clearTimeout(bannerT); $("banner").textContent = "";
+}
+function banner(t){
+  const el = $("banner"); clearTimeout(bannerT); if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+  el.textContent = ""; void el.offsetWidth; el.textContent = t;
+  bannerT = setTimeout(() => el.textContent = "", 4000);
+}
+function checkWins(){
+  let newLine = false, total = 0;
+  cardData.forEach((row, r) => {
+    const nums = row.filter(n => n !== null), done = nums.every(n => marks.has(n));
+    total += nums.filter(n => marks.has(n)).length;
+    if (done && !lineDone[r]) newLine = true;
+    lineDone[r] = done;
+  });
+  const full = total === 15;
+  if (full && !bingoDone) banner("🎉 ¡BINGO! 🎉");
+  else if (newLine && !full) banner("¡LÍNEA!");
+  bingoDone = full;
+}
+$("newCard").onclick = newCard;
+$("clearCard").onclick = () => clearMarks();
+</script>
+</body>
+</html>
