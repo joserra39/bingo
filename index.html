@@ -218,6 +218,33 @@ button.active{color:#032b17;text-shadow:0 1px 0 rgba(255,255,255,.5);background:
 }
 @media (prefers-reduced-motion:reduce){.ball.roll,.cell .ficha,.banner.show,.banner.bingo.show,.cell.linea,.cell.bingo,.card.win,.rays.on,.flash.go,.board div.last,button{animation:none;transition:none}
   .cell.linea,.cell.bingo{box-shadow:0 0 0 3px #ffd23f}}
+/* Herramientas: pantalla completa y pantalla siempre encendida */
+.top,.cbar{flex-wrap:wrap}
+.tools{order:3;flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+button.fsbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:8px 12px;font-size:.85rem;line-height:1.15;
+  color:var(--gold1);text-shadow:none;background:#060c30;border:2px solid var(--gold2);box-shadow:0 4px 10px rgba(0,0,0,.45)}
+.fsbtn svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#home .fsbtn{justify-self:center}
+.wake{margin-left:auto;line-height:1.15}
+.wake label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:.85rem;font-weight:700;cursor:pointer}
+.wake small{display:block;font-size:.75rem;font-weight:700;color:#bcd0ff}
+.wake .switch input:checked+.trk{background:#1fae69}
+@media (max-width:599px){.tools .fsbtn,.tools .wake{flex:1 1 0;min-width:0}.tools .fsbtn,.wake label{font-size:.78rem}.wake small{font-size:.7rem}}
+@media (min-width:600px){.tools{order:0;flex:0 1 auto}}
+@media (orientation:landscape) and (max-height:560px){
+  /* Móvil apaisado: solo icono e interruptor compacto; en el cartón van en la columna lateral */
+  .tools .fsbtn span,.tools .wname{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .wake{display:flex;align-items:center;gap:6px}
+  .wake small{max-width:9em}
+  .cbar{flex-flow:row wrap}
+  .cbar .tools{display:contents}
+  .cbar>button{flex:1 1 60px;min-width:0;padding:6px 2px;font-size:.75rem;letter-spacing:0;white-space:nowrap}
+  .cbar .fsbtn{flex:0 0 44px;min-width:44px;min-height:48px;padding:0}
+  .cbar .step{order:1;flex:1 1 100%}
+  .cbar .wake{order:2;flex:1 1 100%;margin:0}
+  .cbar .wake small{font-size:.68rem}
+}
+@media print{.tools,.fsbtn,.wake{display:none!important}}
 </style>
 </head>
 <body>
@@ -235,6 +262,7 @@ button.active{color:#032b17;text-shadow:0 1px 0 rgba(255,255,255,.5);background:
     <button id="goBingo" type="button"><b>🎱 BINGO</b><small>Bombo con voz</small></button>
     <button id="goCarton" type="button" class="sec"><b>🎟️ CARTÓN</b><small>Tu cartón de 15 números</small></button>
   </div>
+  <button type="button" class="fsbtn" data-fs hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span></span></button>
 </section>
 
 <!-- BINGO -->
@@ -242,6 +270,13 @@ button.active{color:#032b17;text-shadow:0 1px 0 rgba(255,255,255,.5);background:
   <header class="top">
     <button type="button" class="sec" data-back>← Volver</button>
     <div id="live" class="hud" aria-live="polite">Bolas: 0 / 90</div>
+    <div class="tools">
+      <button type="button" class="fsbtn" data-fs hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span></span></button>
+      <div class="wake" data-wake>
+        <label class="switch"><input type="checkbox" checked><span class="trk"></span><span class="wname">Mantener pantalla encendida</span></label>
+        <small role="status"></small>
+      </div>
+    </div>
   </header>
   <div id="noVoz" class="aviso" hidden>Tu navegador no admite voz. El bingo funciona igualmente, pero sin cantar los números.</div>
   <div class="game">
@@ -283,6 +318,13 @@ button.active{color:#032b17;text-shadow:0 1px 0 rgba(255,255,255,.5);background:
           <button id="less" type="button" class="sec" aria-label="Menos cartones">−</button>
           <output id="cnt" aria-live="polite"></output>
           <button id="more" type="button" class="sec" aria-label="Más cartones">+</button>
+        </div>
+        <div class="tools">
+          <button type="button" class="fsbtn" data-fs hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span></span></button>
+          <div class="wake" data-wake>
+            <label class="switch"><input type="checkbox" checked><span class="trk"></span><span class="wname">Mantener pantalla encendida</span></label>
+            <small role="status"></small>
+          </div>
         </div>
       </div>
       <div id="pager" class="step pager" role="group" aria-label="Elegir cartón" hidden>
@@ -345,20 +387,80 @@ function textoCantado(n){
 
 /* ===== Navegación ===== */
 const screens = {home:$("home"), bingo:$("bingo"), carton:$("carton")};
+const enPantallaCompleta = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 function pantallaCompleta(on){
-  if (!CONFIG.FULLSCREEN) return;
   try {
-    const d = document, el = d.documentElement, p = on && !(d.fullscreenElement || d.webkitFullscreenElement);
+    const d = document, el = d.documentElement, p = on && !enPantallaCompleta();
     const req = el.requestFullscreen || el.webkitRequestFullscreen, out = d.exitFullscreen || d.webkitExitFullscreen;
     let r;
     if (p && req) r = req.call(el, {navigationUI: "hide"});
-    else if (!on && (d.fullscreenElement || d.webkitFullscreenElement) && out) r = out.call(d);
+    else if (!on && enPantallaCompleta() && out) r = out.call(d);
     if (r && r.catch) r.catch(() => {});
   } catch (e) { /* sin pantalla completa: se ignora */ }
 }
+/* Botón de pantalla completa: el estado sale siempre del navegador (Esc, gestos del sistema...) */
+const ICONO_FS = {entrar: "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5", salir: "M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"};
+function alternarPantallaCompleta(){ pantallaCompleta(!enPantallaCompleta()); }
+function pintarPantallaCompleta(){
+  const on = enPantallaCompleta(), txt = on ? "Salir de pantalla completa" : "Pantalla completa";
+  document.querySelectorAll("[data-fs]").forEach(b => {
+    b.hidden = !(document.fullscreenEnabled || document.webkitFullscreenEnabled); // p. ej. iPhone: no se muestra
+    b.setAttribute("aria-label", txt); b.querySelector("span").textContent = txt;
+    b.querySelector("path").setAttribute("d", on ? ICONO_FS.salir : ICONO_FS.entrar);
+  });
+}
+document.querySelectorAll("[data-fs]").forEach(b => b.onclick = alternarPantallaCompleta);
+["fullscreenchange", "webkitfullscreenchange"].forEach(ev => document.addEventListener(ev, pintarPantallaCompleta));
+pintarPantallaCompleta();
+
+/* ===== Pantalla siempre encendida (Screen Wake Lock) ===== */
+const canWake = "wakeLock" in navigator;
+let wakeLock = null, wakePidiendo = false, wakeFallo = false;
+let quiereActiva = true, enJuego = false; // elección del usuario (solo en memoria) y si hay un modo abierto
+function pintarPantallaActiva(){
+  const txt = !canWake || wakeFallo ? "Tu navegador no permite mantener la pantalla encendida"
+    : "Pantalla siempre encendida: " + (wakeLock ? "sí" : "no");
+  document.querySelectorAll("[data-wake]").forEach(w => {
+    w.querySelector("label").hidden = !canWake;
+    w.querySelector("input").checked = quiereActiva && !wakeFallo;
+    w.querySelector("small").textContent = txt;
+  });
+}
+async function activarPantallaActiva(){
+  if (!canWake || wakeLock || wakePidiendo || document.visibilityState !== "visible") return;
+  wakePidiendo = true;
+  try {
+    const s = await navigator.wakeLock.request("screen");
+    s.addEventListener("release", () => {
+      if (wakeLock !== s) return; // la hemos liberado nosotros
+      wakeLock = null; wakeFallo = document.visibilityState === "visible"; // con la pestaña visible, la ha quitado el sistema
+      pintarPantallaActiva();
+    });
+    wakeLock = s; wakeFallo = false;
+  } catch (e) { wakeFallo = document.visibilityState === "visible"; } // ahorro de batería, permisos...
+  wakePidiendo = false;
+  if (!enJuego || !quiereActiva) liberarPantallaActiva(); // se salió o se desactivó mientras se pedía
+  else pintarPantallaActiva();
+}
+async function liberarPantallaActiva(){
+  const s = wakeLock; wakeLock = null; wakeFallo = false;
+  pintarPantallaActiva();
+  try { if (s) await s.release(); } catch (e) { /* ya estaba liberada */ }
+}
+document.querySelectorAll("[data-wake] input").forEach(i => i.onchange = () => {
+  quiereActiva = i.checked;
+  if (quiereActiva) activarPantallaActiva(); else liberarPantallaActiva();
+});
+document.addEventListener("visibilitychange", () => { // al ocultar la pestaña el navegador la libera: se vuelve a pedir
+  if (enJuego && quiereActiva) activarPantallaActiva();
+});
+pintarPantallaActiva();
+
 function show(name){
   if (name !== "carton") fxStop();
-  pantallaCompleta(name !== "home");
+  if (CONFIG.FULLSCREEN) pantallaCompleta(name !== "home");
+  enJuego = name !== "home";
+  if (enJuego && quiereActiva) activarPantallaActiva(); else liberarPantallaActiva();
   if (name !== "bingo") { stopAuto(); cancelSpeech(); }
   for (const k in screens) screens[k].hidden = (k !== name);
   window.scrollTo(0, 0);

@@ -30,6 +30,10 @@ Bingo de 90 bolas que funciona íntegramente en el navegador, en un único archi
 - **Modo apaisado:** al girar el móvil de lado se muestra un cartón a tamaño grande, con selector para cambiar entre cartones. En vertical se muestran todos en una sola columna.
 - Los avisos de línea y bingo indican a qué cartón pertenecen.
 
+### 📱 Pantalla
+- **Mantener pantalla encendida:** al abrir BINGO o CARTÓN se evita que el móvil se bloquee solo. Está activado por defecto, se puede desactivar con el interruptor y se libera al volver al inicio.
+- **Pantalla completa:** se activa al abrir un modo (constante `FULLSCREEN`) y se puede entrar o salir en cualquier momento con el botón, con Esc o con el gesto del sistema.
+
 ### Diseño
 - Estilo arcade de videojuego, con prioridad al móvil.
 - Adaptado a distintos tamaños de pantalla, incluidos móviles pequeños (≈320 px), móviles apaisados y tablets. Respeta las zonas seguras (muescas y barras de gestos).
@@ -65,6 +69,7 @@ Al inicio del bloque `<script>` de `index.html` está el objeto `CONFIG`:
 | `LANG` | `"es-ES"` | Idioma de la voz |
 | `ANIM_LOCK_MS` | `700` | Bloqueo anti-pulsaciones repetidas durante la animación (ms) |
 | `HISTORY` | `10` | Número de bolas mostradas en el historial |
+| `FULLSCREEN` | `true` | Pasa a pantalla completa al abrir BINGO o CARTÓN |
 | `SPEECH_TIMEOUT_MS` | `15000` | Tiempo máximo de espera por si el navegador no avisa del fin de la voz |
 
 ## Compatibilidad y notas
@@ -73,6 +78,8 @@ Al inicio del bloque `<script>` de `index.html` está el objeto `CONFIG`:
 - La voz depende del navegador y del sistema operativo. Se busca una voz `es-ES` y, si no la hay, cualquier voz `es-*`. Si no hay ninguna, se usa la voz por defecto del sistema.
 - Si el navegador no admite `speechSynthesis`, aparece un aviso y la aplicación sigue funcionando sin voz.
 - En iOS y algunos Android la voz solo se activa tras un toque del usuario, por eso la primera bola debe sacarse con el botón "Sacar bola".
+- **Mantener pantalla encendida** usa la Screen Wake Lock API: Chrome y Edge 84+, Safari 16.4+ y Firefox 126+, siempre con HTTPS (GitHub Pages lo cumple) o en `localhost`. El sistema puede denegarla o retirarla, por ejemplo con ahorro de batería; en ese caso se muestra un aviso. Se suspende al cambiar de pestaña y se recupera al volver. No impide el bloqueo manual con el botón de encendido.
+- **Pantalla completa** usa la Fullscreen API, con prefijo `webkit` para Safari antiguo. En iPhone no está disponible para páginas web y el botón se oculta; en iPad sí funciona.
 - La vibración al sacar bola y al cantar línea o bingo solo funciona en los dispositivos que la admiten.
 
 ## Uso responsable
