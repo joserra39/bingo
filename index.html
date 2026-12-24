@@ -233,9 +233,10 @@ button.fsbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-
 @media (min-width:600px){.tools{order:0;flex:0 1 auto}}
 @media (orientation:landscape) and (max-height:560px){
   /* Móvil apaisado: solo icono e interruptor compacto; en el cartón van en la columna lateral */
-  .tools .fsbtn span,.tools .wname{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .tools .fsbtn span,.wake:has(small:not(:empty)) .wname{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .wake{display:flex;align-items:center;gap:6px}
-  .wake small{max-width:9em}
+  .wake label{font-size:.75rem}
+  .wname,.wake small{max-width:9em}
   .cbar{flex-flow:row wrap}
   .cbar .tools{display:contents}
   .cbar>button{flex:1 1 60px;min-width:0;padding:6px 2px;font-size:.75rem;letter-spacing:0;white-space:nowrap}
@@ -418,8 +419,7 @@ const canWake = "wakeLock" in navigator;
 let wakeLock = null, wakePidiendo = false, wakeFallo = false;
 let quiereActiva = true, enJuego = false; // elección del usuario (solo en memoria) y si hay un modo abierto
 function pintarPantallaActiva(){
-  const txt = !canWake || wakeFallo ? "Tu navegador no permite mantener la pantalla encendida"
-    : "Pantalla siempre encendida: " + (wakeLock ? "sí" : "no");
+  const txt = !canWake || wakeFallo ? "Tu navegador no permite mantener la pantalla encendida" : ""; // solo se avisa si falla
   document.querySelectorAll("[data-wake]").forEach(w => {
     w.querySelector("label").hidden = !canWake;
     w.querySelector("input").checked = quiereActiva && !wakeFallo;
